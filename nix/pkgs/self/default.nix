@@ -18,11 +18,7 @@ buildPythonPackage rec {
 
   src = ../../..;
 
-  cargoDeps = rustPlatform.fetchCargoTarball {
-    inherit src;
-    name = "${pname}-${version}";
-    hash = "sha256-/N/p6doTwmDQGeNGW7S78tnot7OwDP07Svs7IIW3+CQ=";
-  };
+  cargoDeps = rustPlatform.importCargoLock { lockFile = ../../../Cargo.lock; };
 
   nativeBuildInputs = with rustPlatform; [
     cargoSetupHook
