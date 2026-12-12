@@ -22,6 +22,39 @@ A Rust library to read and write .dbf (dBase / FoxPro) files with Python binding
   - Double (B)
   - Memo (read-only)
 
+## Build a Windows x64 Python wheel
+
+Run these commands from the repository root in **Windows PowerShell**.
+Use 64-bit CPython with pip, Visual Studio 2022 Build Tools with the
+Desktop development with C++ workload and Windows SDK, and Rust for
+`x86_64-pc-windows-msvc`. The build was tested with CPython 3.9.5,
+Rust 1.85.1 and maturin 1.8.3.
+
+```powershell
+rustc -vV
+python -m venv .venv
+$python = (Resolve-Path ".\.venv\Scripts\python.exe").Path
+& $python -m pip install maturin==1.8.3
+.\.venv\Scripts\maturin.exe build --release --locked -i $python
+```
+
+Check that the Rust host is `x86_64-pc-windows-msvc`. The default Cargo
+features include the Python bindings and CP936 support. For version 0.6.0,
+install and test the wheel with the same interpreter:
+
+```powershell
+$wheel = ".\target\wheels\dbase-0.6.0-cp37-abi3-win_amd64.whl"
+Get-FileHash $wheel -Algorithm SHA256
+& $python -m pip install --no-index --force-reinstall $wheel
+& $python -c "from dbase import DBFFile; print(DBFFile)"
+& $python -X utf8 tests\test_python.py -v
+```
+
+The same `abi3` wheel was also tested with 64-bit CPython 3.12.10.
+For offline installation, copy the wheel to the target machine, verify
+its SHA256 hash and run `python -m pip install --no-index <wheel-path>`
+with the target interpreter.
+
 ## Python API
 
 ### Creating a DBF File
