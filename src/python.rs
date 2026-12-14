@@ -116,17 +116,18 @@ impl DBFFile {
     // Returns:
     //     PyObject - A list of records
     fn read_records(&self, py: Python) -> PyResult<PyObject> {
-        let mut reader = if let Some(encoding) = self.get_encoding() {
-            Reader::from_path_with_encoding(&self.path, encoding)
-                .map_err(|e| PyValueError::new_err(e.to_string()))?
-        } else {
-            Reader::from_path(&self.path).map_err(|e| PyValueError::new_err(e.to_string()))?
-        };
-
-        match reader.read() {
-            Ok(records) => self.convert_rust_records_to_py(py, records),
-            Err(e) => Err(PyValueError::new_err(e.to_string())),
-        }
+        let records = py.allow_threads(|| {
+            let mut reader = if let Some(encoding) = self.get_encoding() {
+                Reader::from_path_with_encoding(&self.path, encoding)
+            } else {
+                Reader::from_path(&self.path)
+            }
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+            reader
+                .read()
+                .map_err(|e| PyValueError::new_err(e.to_string()))
+        })?;
+        self.convert_rust_records_to_py(py, records)
     }
 
     // Update a record in the DBF file
