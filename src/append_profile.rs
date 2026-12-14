@@ -12,7 +12,7 @@ struct Sample {
 thread_local! {
     static SAMPLE: RefCell<Sample> = RefCell::new(Sample {
         since: None,
-        timings: Vec::with_capacity(9),
+        timings: Vec::with_capacity(11),
     });
 }
 

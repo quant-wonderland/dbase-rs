@@ -24,7 +24,9 @@ class AppendProfileTests(unittest.TestCase):
                 self.assertEqual(
                     [name for name, _ in timings],
                     [
+                        "prepare_open",
                         "open",
+                        "buffers",
                         "read_header",
                         "convert",
                         "seek_end",

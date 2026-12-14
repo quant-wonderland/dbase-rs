@@ -780,12 +780,16 @@ impl File<BufReadWriteFile> {
         path: P,
         options: std::fs::OpenOptions,
     ) -> Result<Self, Error> {
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("prepare_open");
         let file = options
             .open(path)
             .map_err(|error| Error::io_error(error, 0))?;
-        let source = BufReadWriteFile::new(file).unwrap();
         #[cfg(feature = "append-profile")]
         crate::append_profile::mark("open");
+        let source = BufReadWriteFile::new(file).unwrap();
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("buffers");
         File::open(source)
     }
     pub fn open_with_options_with_encoding<P: AsRef<Path>, E: Encoding + 'static>(
@@ -793,12 +797,16 @@ impl File<BufReadWriteFile> {
         options: std::fs::OpenOptions,
         encoding: E,
     ) -> Result<Self, Error> {
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("prepare_open");
         let file = options
             .open(path)
             .map_err(|error| Error::io_error(error, 0))?;
-        let source = BufReadWriteFile::new(file).unwrap();
         #[cfg(feature = "append-profile")]
         crate::append_profile::mark("open");
+        let source = BufReadWriteFile::new(file).unwrap();
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("buffers");
         File::open_with_encoding(source, encoding)
     }
 
