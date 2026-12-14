@@ -40,6 +40,7 @@ yore = ["dep:yore"]
 encoding_rs = ["dep:encoding_rs", "dep:codepage"]
 chrono = ["dep:chrono"]
 python = ["dep:pyo3"]
+append-profile = ["python"]
 
 [[example]]
 name = "datafusion"

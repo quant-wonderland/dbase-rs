@@ -315,6 +315,9 @@ pub use crate::writing::{FieldWriter, TableWriter, TableWriterBuilder, WritableR
 #[cfg(feature = "chrono")]
 pub use crate::field::types::ChronoDateConversionError;
 
+#[cfg(feature = "append-profile")]
+mod append_profile;
+
 #[cfg(feature = "python")]
 mod python;
 

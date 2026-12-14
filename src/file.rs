@@ -732,6 +732,8 @@ impl<T: Write + Seek> File<T> {
         self.inner
             .seek(SeekFrom::Start(end_of_last_record))
             .map_err(|error| Error::io_error(error, self.num_records()))?;
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("seek_end");
 
         for record in records {
             let current_record_index = self.header.num_records + 1;
@@ -754,6 +756,8 @@ impl<T: Write + Seek> File<T> {
             self.header.num_records = current_record_index;
         }
 
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("write_records");
         self.sync_all()
             .map_err(|error| Error::io_error(error, self.num_records()))?;
 
@@ -762,6 +766,8 @@ impl<T: Write + Seek> File<T> {
 
     pub fn sync_all(&mut self) -> std::io::Result<()> {
         let current_pos = self.inner.stream_position()?;
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("stream_position");
         self.inner.seek(SeekFrom::Start(0))?;
         self.header.write_to(&mut self.inner)?;
         self.inner.seek(SeekFrom::Start(current_pos))?;
@@ -778,6 +784,8 @@ impl File<BufReadWriteFile> {
             .open(path)
             .map_err(|error| Error::io_error(error, 0))?;
         let source = BufReadWriteFile::new(file).unwrap();
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("open");
         File::open(source)
     }
     pub fn open_with_options_with_encoding<P: AsRef<Path>, E: Encoding + 'static>(
@@ -789,6 +797,8 @@ impl File<BufReadWriteFile> {
             .open(path)
             .map_err(|error| Error::io_error(error, 0))?;
         let source = BufReadWriteFile::new(file).unwrap();
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("open");
         File::open_with_encoding(source, encoding)
     }
 

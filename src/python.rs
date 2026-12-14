@@ -89,6 +89,8 @@ impl DBFFile {
 
     /// Appends multiple records to the DBF file
     fn append_records(&self, records: &PyList) -> PyResult<()> {
+        #[cfg(feature = "append-profile")]
+        let profile = crate::append_profile::Append::start();
         let mut dbf_file = if let Some(encoding) = self.get_encoding() {
             File::open_read_write_with_encoding(&self.path, encoding)
         } else {
@@ -101,13 +103,34 @@ impl DBFFile {
         }
 
         let fields = dbf_file.fields();
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("read_header");
         // TODO: Implement streaming records
         let rust_records = self.convert_py_records_to_rust(records, fields)?;
+        #[cfg(feature = "append-profile")]
+        crate::append_profile::mark("convert");
 
         match dbf_file.append_records(&rust_records) {
-            Ok(_) => Ok(()),
+            Ok(_) => {
+                #[cfg(feature = "append-profile")]
+                {
+                    crate::append_profile::mark("rewrite_header");
+                    drop(rust_records);
+                    crate::append_profile::mark("drop_records");
+                    drop(dbf_file);
+                    profile.finish();
+                }
+                Ok(())
+            }
             Err(e) => Err(PyValueError::new_err(e.to_string())),
         }
+    }
+
+    /// Consume this thread's most recent successful append sample, in nanoseconds.
+    #[cfg(feature = "append-profile")]
+    #[staticmethod]
+    fn _take_append_timings_ns() -> Option<Vec<(&'static str, u64)>> {
+        crate::append_profile::take()
     }
 
     // Read all records from the DBF file
