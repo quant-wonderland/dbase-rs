@@ -15,6 +15,20 @@ class TestDBFFile(unittest.TestCase):
             os.remove(os.path.join(self.temp_dir, f))
         os.rmdir(self.temp_dir)
 
+    def test_memory_read(self):
+        path = os.path.join(self.temp_dir, "中文.dbf")
+        table = DBFFile(path, "cp936")
+        table.create([("ERR_MSG", "C", 32, None)])
+        table.append_records([("余额不足",), ("其他",)])
+        expected = table.read_records()
+        with open(path, "rb") as f:
+            data = f.read()
+        os.unlink(path)
+        self.assertEqual(table.read_bytes(data), expected)
+        self.assertEqual(expected[0]["ERR_MSG"], "余额不足")
+        with self.assertRaises(ValueError):
+            table.read_bytes(data[:8])
+
     def test_create_and_read(self):
         """Test creating a new DBF file and reading records."""
         dbf_path = os.path.join(self.temp_dir, "test.dbf")

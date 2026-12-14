@@ -110,6 +110,20 @@ impl DBFFile {
         }
     }
 
+    /// Decode a self-contained DBF without opening the file path or a memo sidecar.
+    fn read_bytes(&self, py: Python, data: &[u8]) -> PyResult<PyObject> {
+        let source = std::io::Cursor::new(data);
+        let mut reader = match self.get_encoding() {
+            Some(encoding) => Reader::new_with_encoding(source, encoding),
+            None => Reader::new(source),
+        }
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let records = reader
+            .read()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        self.convert_rust_records_to_py(py, records)
+    }
+
     // Read all records from the DBF file
     // Args:
     //     py: Python - The Python interpreter
